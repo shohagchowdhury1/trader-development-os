@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { Trophy, Plus, Trash2, Flame } from 'lucide-react';
 import { AppData, SmallWin } from '../lib/types';
 import { generateId } from '../lib/storage';
 
@@ -76,11 +77,37 @@ export default function SmallWinsTracker({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="mb-2 text-lg font-semibold">Log a Small Win</h3>
-        <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
-          A small win is one mistake eliminated or one rule followed. Stack them.
-        </p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300">
+            <Flame size={20} />
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Current Streak</p>
+          <p className="text-3xl font-bold tracking-tight text-orange-600 dark:text-orange-400">
+            {streak}d
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <Trophy size={20} />
+          </div>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Total Wins</p>
+          <p className="text-3xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            {data.smallWins.length}
+          </p>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <Plus size={20} />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold">Log a Small Win</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">One mistake eliminated = one win.</p>
+          </div>
+        </div>
         <div className="flex gap-2">
           <input
             type="text"
@@ -88,38 +115,30 @@ export default function SmallWinsTracker({
             onChange={(e) => setDescription(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && addWin()}
             placeholder="e.g. Took my stop without hesitation today"
-            className="flex-1 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
+            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
           />
           <button
             onClick={addWin}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
           >
-            Add Win
+            <Plus size={16} />
+            Win
           </button>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm text-zinc-500">Current Streak</p>
-          <p className="text-3xl font-bold text-blue-600">{streak} day{streak !== 1 ? 's' : ''}</p>
-        </div>
-        <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm text-zinc-500">Total Small Wins</p>
-          <p className="text-3xl font-bold text-emerald-600">{data.smallWins.length}</p>
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="mb-4 text-lg font-semibold">Last 7 Days</h3>
-        <div className="flex items-end gap-2">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <h3 className="mb-5 text-lg font-semibold">Last 7 Days</h3>
+        <div className="flex items-end gap-3">
           {Object.entries(weeklyWins).map(([date, count]) => (
-            <div key={date} className="flex flex-1 flex-col items-center gap-1">
-              <div
-                className="w-full rounded-t bg-blue-500"
-                style={{ height: `${(count / maxDay) * 100}px` }}
-              />
-              <p className="text-xs text-zinc-500">
+            <div key={date} className="flex flex-1 flex-col items-center gap-2">
+              <div className="relative w-full">
+                <div
+                  className="w-full rounded-t-lg bg-emerald-500 transition-all"
+                  style={{ height: `${(count / maxDay) * 120}px` }}
+                />
+              </div>
+              <p className="text-xs font-medium text-slate-500">
                 {new Date(date).toLocaleDateString(undefined, { weekday: 'narrow' })}
               </p>
             </div>
@@ -127,27 +146,32 @@ export default function SmallWinsTracker({
         </div>
       </div>
 
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="mb-4 text-lg font-semibold">Recent Wins</h3>
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <h3 className="mb-5 text-lg font-semibold">Recent Wins</h3>
         <div className="space-y-2">
           {data.smallWins.length === 0 && (
-            <p className="text-sm text-zinc-500">No wins logged yet.</p>
+            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-950">No wins logged yet.</p>
           )}
           {data.smallWins.slice(0, 20).map((w) => (
             <div
               key={w.id}
-              className="flex items-center justify-between rounded-lg bg-zinc-50 p-3 dark:bg-zinc-950"
+              className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950"
             >
-              <p className="text-sm">{w.description}</p>
               <div className="flex items-center gap-3">
-                <span className="text-xs text-zinc-500">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <Trophy size={14} />
+                </div>
+                <p className="text-sm font-medium">{w.description}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-slate-400">
                   {new Date(w.date).toLocaleDateString()}
                 </span>
                 <button
                   onClick={() => deleteWin(w.id)}
-                  className="text-xs text-red-500 hover:text-red-600"
+                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-950/40"
                 >
-                  Delete
+                  <Trash2 size={16} />
                 </button>
               </div>
             </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { ClipboardList, Plus, Trash2, Save } from 'lucide-react';
 import { AppData, DailyReportCard, Mistake } from '../lib/types';
 import { generateId } from '../lib/storage';
 
@@ -18,8 +19,19 @@ export default function DailyReportCardSection({
   const [categoryInput, setCategoryInput] = useState('');
   const [notes, setNotes] = useState('');
   const [grade, setGrade] = useState<DailyReportCard['grade']>('B');
+  const [saved, setSaved] = useState(false);
 
   const reportCard = data.reportCards.find((rc) => rc.date === date);
+
+  useEffect(() => {
+    if (reportCard) {
+      setGrade(reportCard.grade);
+      setNotes(reportCard.notes);
+    } else {
+      setGrade('B');
+      setNotes('');
+    }
+  }, [date, reportCard]);
 
   function saveReportCard() {
     const mistakes = reportCard?.mistakes || [];
@@ -37,6 +49,8 @@ export default function DailyReportCardSection({
         payload,
       ],
     }));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1500);
   }
 
   function addMistake() {
@@ -77,116 +91,115 @@ export default function DailyReportCardSection({
     }));
   }
 
-  // Sync inputs when switching date
-  useEffect(() => {
-    if (reportCard) {
-      setGrade(reportCard.grade);
-      setNotes(reportCard.notes);
-    } else {
-      setGrade('B');
-      setNotes('');
-    }
-  }, [date, reportCard]);
-
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="mb-4 text-lg font-semibold">Daily Report Card</h3>
-        <div className="mb-4">
-          <label className="mb-1 block text-sm font-medium">Date</label>
+    <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-6 flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">
+          <ClipboardList size={20} />
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold">Daily Report Card</h3>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Log mistakes without judgment.</p>
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <label className="mb-2 block text-sm font-medium">Date</label>
+        <input
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+        />
+      </div>
+
+      <div className="mb-6">
+        <label className="mb-2 block text-sm font-medium">Mistakes</label>
+        <div className="flex flex-col gap-2 sm:flex-row">
           <input
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
+            type="text"
+            value={mistakeInput}
+            onChange={(e) => setMistakeInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && addMistake()}
+            placeholder="What mistake did you make?"
+            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
           />
+          <input
+            type="text"
+            value={categoryInput}
+            onChange={(e) => setCategoryInput(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && addMistake()}
+            placeholder="Category"
+            className="sm:w-48 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+          />
+          <button
+            onClick={addMistake}
+            className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+          >
+            <Plus size={16} />
+            Add
+          </button>
         </div>
-
-        <div className="mb-4">
-          <label className="mb-2 block text-sm font-medium">Mistakes</label>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <input
-              type="text"
-              value={mistakeInput}
-              onChange={(e) => setMistakeInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && addMistake()}
-              placeholder="What mistake did you make?"
-              className="flex-1 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
-            />
-            <input
-              type="text"
-              value={categoryInput}
-              onChange={(e) => setCategoryInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && addMistake()}
-              placeholder="Category (e.g. Stop loss)"
-              className="sm:w-48 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
-            />
-            <button
-              onClick={addMistake}
-              className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        <div className="mt-4 space-y-2">
+          {(reportCard?.mistakes || []).length === 0 && (
+            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-950">No mistakes logged for this date.</p>
+          )}
+          {(reportCard?.mistakes || []).map((m) => (
+            <div
+              key={m.id}
+              className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950"
             >
-              Add
-            </button>
-          </div>
-          <div className="mt-3 space-y-2">
-            {(reportCard?.mistakes || []).length === 0 && (
-              <p className="text-sm text-zinc-500">No mistakes logged for this date.</p>
-            )}
-            {(reportCard?.mistakes || []).map((m) => (
-              <div
-                key={m.id}
-                className="flex items-center justify-between rounded-lg bg-zinc-50 p-3 dark:bg-zinc-950"
-              >
-                <div>
-                  <p className="text-sm font-medium">{m.description}</p>
-                  <p className="text-xs text-zinc-500">{m.category}</p>
-                </div>
-                <button
-                  onClick={() => removeMistake(m.id)}
-                  className="text-xs text-red-500 hover:text-red-600"
-                >
-                  Remove
-                </button>
+              <div>
+                <p className="text-sm font-medium">{m.description}</p>
+                <span className="mt-1 inline-block rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  {m.category}
+                </span>
               </div>
-            ))}
-          </div>
+              <button
+                onClick={() => removeMistake(m.id)}
+                className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-950/40"
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ))}
         </div>
+      </div>
 
-        <div className="mb-4 grid grid-cols-2 gap-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium">Grade</label>
-            <select
-              value={grade}
-              onChange={(e) => setGrade(e.target.value as DailyReportCard['grade'])}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
-            >
-              <option value="A+">A+</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-              <option value="D">D</option>
-            </select>
-          </div>
+      <div className="mb-6 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="mb-2 block text-sm font-medium">Grade</label>
+          <select
+            value={grade}
+            onChange={(e) => setGrade(e.target.value as DailyReportCard['grade'])}
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+          >
+            <option value="A+">A+</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
         </div>
-
-        <div className="mb-4">
-          <label className="mb-1 block text-sm font-medium">Notes</label>
+        <div>
+          <label className="mb-2 block text-sm font-medium">Notes</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
             placeholder="What worked? What didn't?"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
-
-        <button
-          onClick={saveReportCard}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          Save Report Card
-        </button>
       </div>
+
+      <button
+        onClick={saveReportCard}
+        className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
+      >
+        <Save size={16} />
+        {saved ? 'Saved!' : 'Save Report Card'}
+      </button>
     </div>
   );
 }

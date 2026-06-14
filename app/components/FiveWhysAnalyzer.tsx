@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { HelpCircle, Save, Trash2, Lightbulb, FileText } from 'lucide-react';
 import { AppData, FiveWhysDiagnosis } from '../lib/types';
 import { generateId } from '../lib/storage';
 
@@ -50,105 +51,121 @@ export default function FiveWhysAnalyzer({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="mb-2 text-lg font-semibold">5 Whys Diagnosis</h3>
-        <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+            <HelpCircle size={20} />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold">5 Whys Diagnosis</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Diagnose before solving.</p>
+          </div>
+        </div>
+        <p className="mb-5 text-sm text-slate-600 dark:text-slate-400">
           Don't jump to a solution. Ask why five times to find the root cause of your #1 mistake.
         </p>
 
-        <div className="mb-4">
-          <label className="mb-1 block text-sm font-medium">The Mistake</label>
+        <div className="mb-5">
+          <label className="mb-2 block text-sm font-medium">The Mistake</label>
           <input
             type="text"
             value={mistake}
             onChange={(e) => setMistake(e.target.value)}
             placeholder="e.g. I didn't respect my stop loss"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
 
-        <div className="mb-4 space-y-3">
+        <div className="mb-5 space-y-4">
           {whys.map((why, i) => (
             <div key={i}>
-              <label className="mb-1 block text-sm font-medium">Why {i + 1}?</label>
+              <label className="mb-2 block text-sm font-medium">Why {i + 1}?</label>
               <input
                 type="text"
                 value={why}
                 onChange={(e) => updateWhy(i, e.target.value)}
                 placeholder={`Answer why ${i + 1}`}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
           ))}
         </div>
 
-        <div className="mb-4">
-          <label className="mb-1 block text-sm font-medium">Root-Cause Solution</label>
+        <div className="mb-5">
+          <label className="mb-2 flex items-center gap-2 text-sm font-medium">
+            <Lightbulb size={16} />
+            Root-Cause Solution
+          </label>
           <textarea
             value={solution}
             onChange={(e) => setSolution(e.target.value)}
-            rows={2}
+            rows={3}
             placeholder="What is the real solution based on the 5th why?"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="mb-1 block text-sm font-medium">Trading Rule</label>
+        <div className="mb-6">
+          <label className="mb-2 flex items-center gap-2 text-sm font-medium">
+            <FileText size={16} />
+            Trading Rule
+          </label>
           <input
             type="text"
             value={rule}
             onChange={(e) => setRule(e.target.value)}
             placeholder="Write the exact rule you will follow next time"
-            className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950"
+            className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
 
         <button
           onClick={saveDiagnosis}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"
         >
+          <Save size={16} />
           Save Diagnosis
         </button>
       </div>
 
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <h3 className="mb-4 text-lg font-semibold">Saved Diagnoses</h3>
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <h3 className="mb-5 text-lg font-semibold">Saved Diagnoses</h3>
         <div className="space-y-4">
           {data.diagnoses.length === 0 && (
-            <p className="text-sm text-zinc-500">No diagnoses saved yet.</p>
+            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-950">No diagnoses saved yet.</p>
           )}
           {data.diagnoses.map((d) => (
             <div
               key={d.id}
-              className="rounded-lg bg-zinc-50 p-4 dark:bg-zinc-950"
+              className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950"
             >
-              <div className="mb-2 flex items-start justify-between">
-                <p className="font-medium">{d.mistake}</p>
+              <div className="mb-3 flex items-start justify-between">
+                <p className="font-medium text-slate-900 dark:text-slate-100">{d.mistake}</p>
                 <button
                   onClick={() => deleteDiagnosis(d.id)}
-                  className="text-xs text-red-500 hover:text-red-600"
+                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-950/40"
                 >
-                  Delete
+                  <Trash2 size={16} />
                 </button>
               </div>
-              <ol className="mb-3 list-decimal pl-4 text-sm text-zinc-700 dark:text-zinc-300">
+              <ol className="mb-3 list-decimal space-y-1 pl-5 text-sm text-slate-700 dark:text-slate-300">
                 {d.whys.map((w, i) =>
                   w ? <li key={i}>{w}</li> : null
                 )}
               </ol>
               {d.solution && (
-                <p className="mb-1 text-sm">
-                  <span className="font-medium">Solution:</span> {d.solution}
+                <p className="mb-2 text-sm">
+                  <span className="font-medium text-slate-900 dark:text-slate-100">Solution:</span>{' '}
+                  <span className="text-slate-700 dark:text-slate-300">{d.solution}</span>
                 </p>
               )}
               {d.rule && (
-                <p className="text-sm text-blue-700 dark:text-blue-300">
+                <div className="rounded-lg bg-blue-100 p-3 text-sm text-blue-800 dark:bg-blue-950/40 dark:text-blue-200">
                   <span className="font-medium">Rule:</span> {d.rule}
-                </p>
+                </div>
               )}
-              <p className="mt-2 text-xs text-zinc-500">
+              <p className="mt-3 text-xs text-slate-500">
                 {new Date(d.createdAt).toLocaleDateString()}
               </p>
             </div>
